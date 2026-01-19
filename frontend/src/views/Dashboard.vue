@@ -3,7 +3,7 @@
     <h2 class="page-title">总览</h2>
     
     <!-- 总览卡片 - 2x2 网格布局 -->
-    <el-row :gutter="20" class="overview-cards">
+    <el-row :gutter="24" class="overview-cards">
       <el-col :span="12">
         <el-card class="overview-card">
           <div class="card-content">
@@ -27,12 +27,12 @@
         </el-card>
       </el-col>
       <el-col :span="12">
-        <el-card class="overview-card income-card">
+        <el-card class="overview-card">
           <div class="card-content">
-            <div class="card-icon income">💵</div>
+            <div class="card-icon task-icon">📋</div>
             <div class="card-info">
-              <div class="card-label">本月收入</div>
-              <div class="card-value income-value">¥{{ overview.monthIncome.toFixed(2) }}</div>
+              <div class="card-label">待办事项</div>
+              <div class="card-value">{{ totalPendingTasks }}</div>
             </div>
           </div>
         </el-card>
@@ -40,10 +40,12 @@
       <el-col :span="12">
         <el-card class="overview-card">
           <div class="card-content">
-            <div class="card-icon year">📈</div>
+            <div class="card-icon surplus">💴</div>
             <div class="card-info">
-              <div class="card-label">本年支出</div>
-              <div class="card-value expense">¥{{ overview.year.toFixed(2) }}</div>
+              <div class="card-label">本月结余</div>
+              <div class="card-value" :class="monthlySurplus >= 0 ? 'income-value' : 'expense'">
+                {{ monthlySurplus >= 0 ? '+' : '' }}¥{{ monthlySurplus.toFixed(2) }}
+              </div>
             </div>
           </div>
         </el-card>
@@ -69,15 +71,33 @@
               :key="task.id"
               class="task-item"
             >
-              <el-checkbox
-                :model-value="task.status === 1"
-                @change="handleTaskToggle(task)"
-              >
-                <span :class="{ completed: task.status === 1 }">{{ task.title }}</span>
-              </el-checkbox>
-              <span class="task-deadline" v-if="task.deadline">
-                {{ formatDate(task.deadline) }}
-              </span>
+              <div class="task-content-left">
+                <el-checkbox
+                  :model-value="task.status === 1"
+                  @change="handleTaskToggle(task)"
+                >
+                  <span :class="{ completed: task.status === 1 }">{{ task.title }}</span>
+                </el-checkbox>
+              </div>
+              <div class="task-content-right">
+                <el-tag 
+                  v-if="task.priority === 1" 
+                  size="small" 
+                  type="warning" 
+                  effect="light"
+                  class="priority-tag"
+                >重要</el-tag>
+                <el-tag 
+                  v-if="task.priority === 2" 
+                  size="small" 
+                  type="danger" 
+                  effect="light"
+                  class="priority-tag"
+                >紧急</el-tag>
+                <span class="task-deadline" v-if="task.deadline">
+                  {{ formatDate(task.deadline) }}
+                </span>
+              </div>
             </div>
           </div>
         </el-card>
@@ -103,7 +123,8 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, onActivated, computed } from 'vue'
+import { useRouter } from 'vue-router'
 import { use } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import { LineChart } from 'echarts/charts'
@@ -116,6 +137,7 @@ import {
 import VChart from 'vue-echarts'
 import api from '@/utils/api'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { useRefreshStore } from '@/stores/refresh'
 
 use([
   CanvasRenderer,
@@ -128,7 +150,14 @@ use([
 
 const overview = ref({ today: 0, month: 0, year: 0, monthIncome: 0 })
 const tasks = ref([])
+const totalPendingTasks = ref(0)
 const trendData = ref([])
+const refreshStore = useRefreshStore()
+const router = useRouter()
+
+const monthlySurplus = computed(() => {
+  return overview.value.monthIncome - overview.value.month
+})
 
 const trendChartOption = computed(() => {
   const dates = trendData.value.map(item => `${item.day}日`)
@@ -187,6 +216,7 @@ const fetchOverview = async () => {
 const fetchTasks = async () => {
   try {
     const response = await api.get('/task?status=0')
+    totalPendingTasks.value = response.data.tasks.length
     tasks.value = response.data.tasks.slice(0, 5)
   } catch (error) {
     console.error('获取待办事项失败:', error)
@@ -221,6 +251,9 @@ const handleTaskToggle = async (task) => {
     const newStatus = task.status === 1 ? 0 : 1
     await api.put(`/task/${task.id}`, { status: newStatus })
     
+    // 触发其他页面的刷新
+    refreshStore.triggerRefresh(['tasks', 'analytics'])
+    
     if (newStatus === 1) {
       // 任务完成，询问是否记录支出
       const { value } = await ElMessageBox.confirm(
@@ -234,9 +267,11 @@ const handleTaskToggle = async (task) => {
       ).catch(() => ({ value: false }))
 
       if (value) {
-        // 跳转到记账页面，并传递任务信息
-        const route = `/finance?task=${encodeURIComponent(task.title)}`
-        window.location.href = route
+        // 使用 router 跳转而非 window.location，避免页面重载
+        router.push({
+          path: '/finance',
+          query: { task: task.title }
+        })
       }
     }
     
@@ -256,62 +291,86 @@ onMounted(() => {
   fetchTasks()
   fetchTrend()
 })
+
+onActivated(() => {
+  if (refreshStore.dashboard) {
+    fetchOverview()
+    fetchTasks()
+    fetchTrend()
+    refreshStore.clearRefresh('dashboard')
+  }
+})
 </script>
 
 <style scoped>
 .dashboard {
-  padding: 20px;
+  padding: 0;
 }
 
 .page-title {
-  margin-bottom: 20px;
-  color: #1d1d1f; /* Apple style dark grey */
-  font-weight: 600;
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.5);
+  margin-bottom: 24px;
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 32px;
+  letter-spacing: -0.5px;
 }
 
 .overview-cards {
-  margin-bottom: 20px;
+  margin-bottom: 0;
 }
 
-/* 全局卡片样式 - 极简性能优化版 */
+.overview-cards .el-col {
+  margin-bottom: 24px;
+}
+
+/* 全局卡片样式 - 磨砂玻璃效果 */
 :deep(.el-card) {
-  background-color: #ffffff; /* 纯白背景 */
-  border: 1px solid #ebeef5; /* 标准边框 */
-  border-radius: 8px; /* 标准圆角 */
-  box-shadow: 0 1px 4px 0 rgba(0, 0, 0, 0.05); /* 极简阴影 */
-  transition: box-shadow 0.3s;
+  background: var(--card-bg);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px var(--glass-shadow);
+  transition: transform 0.2s, box-shadow 0.2s;
 }
 
 :deep(.el-card:hover) {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  transform: none; /* 移除位移以减少重绘 */
+  transform: translateY(-4px);
+  box-shadow: 0 12px 48px var(--glass-shadow);
 }
 
 :deep(.el-card__header) {
-  border-bottom: 1px solid #ebeef5;
+  border-bottom: 1px solid var(--divider-color);
+  background: var(--card-header-bg);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+:deep(.el-card__body) {
+  color: var(--text-primary);
 }
 
 .overview-card {
   height: 140px;
 }
 
-/* 收入卡片 - 纯色背景 */
+/* 收入卡片 - 渐变背景 */
 .income-card {
-  background: #f0f9eb !important; /* Element Plus Success Light */
+  background: var(--income-bg) !important;
+  border: 1px solid var(--income-border) !important;
 }
 
 .card-content {
   display: flex;
   align-items: center;
   height: 100%;
-  padding: 10px;
+  padding: 16px;
 }
 
 .card-icon {
-  font-size: 52px;
+  font-size: 56px;
   margin-right: 20px;
-  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.15));
 }
 
 .card-info {
@@ -319,29 +378,30 @@ onMounted(() => {
 }
 
 .card-label {
-  font-size: 15px;
-  color: #6e6e73; /* Apple style secondary text */
-  margin-bottom: 12px;
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
   font-weight: 500;
+  letter-spacing: 0.5px;
 }
 
 .card-value {
-  font-size: 32px;
+  font-size: 36px;
   font-weight: 700;
-  color: #1d1d1f;
-  letter-spacing: -0.5px;
+  color: var(--text-primary);
+  letter-spacing: -1px;
 }
 
 .card-value.expense {
-  color: #ff3b30; /* Apple red */
+  color: var(--expense-color);
 }
 
 .card-value.income-value {
-  color: #34c759; /* Apple green */
+  color: var(--income-color);
 }
 
 .dashboard-content {
-  margin-top: 20px;
+  margin-top: 0;
   display: flex;
   flex-wrap: wrap;
 }
@@ -353,7 +413,7 @@ onMounted(() => {
 
 .dashboard-content .el-card {
   flex: 1;
-  min-height: 400px;
+  min-height: 420px;
 }
 
 .card-header {
@@ -363,12 +423,30 @@ onMounted(() => {
   height: 32px;
 }
 
+.card-header span {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.card-header :deep(.el-button) {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.card-header :deep(.el-button:hover) {
+  color: var(--accent-color);
+}
+
 .task-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 0;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  padding: 12px 0;
+  border-bottom: 1px solid var(--divider-color);
+}
+
+.task-item :deep(.el-checkbox__label) {
+  color: var(--text-primary);
 }
 
 .task-item:last-child {
@@ -377,17 +455,32 @@ onMounted(() => {
 
 .completed {
   text-decoration: line-through;
-  color: #86868b;
+  color: var(--text-disabled);
 }
 
 .task-deadline {
   font-size: 12px;
-  color: #86868b;
+  color: var(--text-disabled);
+}
+
+.task-content-left {
+  display: flex;
+  align-items: center;
+}
+
+.task-content-right {
+  display: flex;
+  align-items: center;
+}
+
+.priority-tag {
+  margin-right: 12px;
 }
 
 .empty-state {
   text-align: center;
-  color: #86868b;
-  padding: 40px 0;
+  color: var(--text-disabled);
+  padding: 60px 0;
+  font-size: 14px;
 }
 </style>

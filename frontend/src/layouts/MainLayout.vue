@@ -1,52 +1,76 @@
 <template>
-  <el-container class="main-container">
-    <el-aside width="200px" class="sidebar">
-      <div class="logo">
-        <h2>LifeSync</h2>
+  <el-container class="main-container direction-vertical">
+    <el-header class="header">
+      <div class="header-left">
+        <div class="logo">
+          <h2>LifeSync</h2>
+        </div>
+        <el-menu
+          :default-active="activeMenu"
+          router
+          mode="horizontal"
+          class="top-menu"
+          :ellipsis="false"
+          background-color="transparent"
+          text-color="var(--text-secondary)"
+          active-text-color="var(--accent-color)"
+        >
+          <el-menu-item index="/">
+            <el-icon><House /></el-icon>
+            <span>首页</span>
+          </el-menu-item>
+          <el-menu-item index="/finance">
+            <el-icon><Money /></el-icon>
+            <span>记账明细</span>
+          </el-menu-item>
+          <el-menu-item index="/analytics">
+            <el-icon><DataAnalysis /></el-icon>
+            <span>统计报表</span>
+          </el-menu-item>
+          <el-menu-item index="/tasks">
+            <el-icon><List /></el-icon>
+            <span>事务管理</span>
+          </el-menu-item>
+        </el-menu>
       </div>
-      <el-menu
-        :default-active="activeMenu"
-        router
-        class="sidebar-menu"
-        background-color="#304156"
-        text-color="#bfcbd9"
-        active-text-color="#409EFF"
-      >
-        <el-menu-item index="/">
-          <el-icon><House /></el-icon>
-          <span>首页</span>
-        </el-menu-item>
-        <el-menu-item index="/finance">
-          <el-icon><Money /></el-icon>
-          <span>记账明细</span>
-        </el-menu-item>
-        <el-menu-item index="/analytics">
-          <el-icon><DataAnalysis /></el-icon>
-          <span>统计报表</span>
-        </el-menu-item>
-        <el-menu-item index="/tasks">
-          <el-icon><List /></el-icon>
-          <span>事务管理</span>
-        </el-menu-item>
-        <el-menu-item index="/settings">
-          <el-icon><Setting /></el-icon>
-          <span>个人设置</span>
-        </el-menu-item>
-      </el-menu>
-    </el-aside>
-    <el-container>
-      <el-header class="header">
-        <div class="header-left">
-          <span class="welcome">欢迎，{{ userStore.user?.username }}</span>
-        </div>
-        <div class="header-right">
-          <el-button type="text" @click="handleLogout">退出登录</el-button>
-        </div>
-      </el-header>
-      <el-main class="main-content">
-        <router-view />
-      </el-main>
-    </el-container>
+      
+      <div class="header-right">
+        <el-button class="theme-toggle" @click="themeStore.toggleTheme">
+          <el-icon :size="18">
+            <Sunny v-if="themeStore.isDark" />
+            <Moon v-else />
+          </el-icon>
+        </el-button>
+
+        <el-dropdown trigger="click" @command="handleCommand">
+          <div class="user-profile">
+            <el-avatar :size="32" :icon="UserFilled" class="user-avatar" />
+            <span class="username">{{ userStore.user?.username }}</span>
+            <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+          </div>
+          <template #dropdown>
+            <el-dropdown-menu class="user-dropdown-menu">
+              <el-dropdown-item command="settings">
+                <el-icon><Setting /></el-icon>
+                个人设置
+              </el-dropdown-item>
+              <el-dropdown-item divided command="logout" class="logout-item">
+                <el-icon><SwitchButton /></el-icon>
+                退出登录
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+      </div>
+    </el-header>
+    
+    <el-main class="main-content">
+      <router-view v-slot="{ Component }">
+        <keep-alive>
+          <component :is="Component" />
+        </keep-alive>
+      </router-view>
+    </el-main>
   </el-container>
 </template>
 
@@ -54,25 +78,22 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
-import { ElMessageBox } from 'element-plus'
+import { useThemeStore } from '@/stores/theme'
+import { Sunny, Moon, UserFilled, ArrowDown, SwitchButton, Setting } from '@element-plus/icons-vue'
 
 const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
+const themeStore = useThemeStore()
 
 const activeMenu = computed(() => route.path)
 
-const handleLogout = async () => {
-  try {
-    await ElMessageBox.confirm('确定要退出登录吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
+const handleCommand = (command) => {
+  if (command === 'settings') {
+    router.push('/settings')
+  } else if (command === 'logout') {
     userStore.logout()
     router.push('/login')
-  } catch {
-    // 用户取消
   }
 }
 </script>
@@ -80,97 +101,194 @@ const handleLogout = async () => {
 <style scoped>
 .main-container {
   height: 100vh;
-  background-color: #f0f8ff; /* 纯浅蓝色背景 */
+  /* 使用 CSS 变量的渐变背景 */
+  background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
-.sidebar {
-  background-color: #304156; /* 恢复纯色深色背景，无各种特效 */
-  overflow-y: hidden;
-  border-right: none;
+/* 添加背景层以增加深度 */
+.main-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.05);
+  pointer-events: none;
 }
 
-/* 隐藏 Webkit 浏览器的滚动条 */
-.sidebar::-webkit-scrollbar {
-  display: none;
+.header {
+  /* 磨砂玻璃头部 */
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--glass-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+  box-shadow: 0 2px 20px var(--glass-shadow);
+  position: relative;
+  z-index: 10;
+  height: 70px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  flex: 1;
 }
 
 .logo {
-  height: 60px;
+  height: 100%;
   display: flex;
   align-items: center;
-  justify-content: center;
-  color: white;
-  border-bottom: 1px solid #434a55;
-  background: transparent;
+  margin-right: 60px;
 }
 
 .logo h2 {
   margin: 0;
-  font-size: 18px;
-  text-shadow: none; /*移除阴影性能开销*/
+  font-size: 24px;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: -0.5px;
+  color: var(--text-primary);
+  background: none;
 }
 
-.sidebar-menu {
-  border: none;
-  height: calc(100vh - 60px);
+.top-menu {
+  border-bottom: none !important;
   background: transparent !important;
-}
-
-/* 菜单项样式优化 */
-.sidebar-menu :deep(.el-menu-item) {
-  padding-left: 30px !important;
-  padding-right: 30px !important;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: 1.5px;
-  height: 50px;
-  line-height: 50px;
-  margin-bottom: 20px;
-  background-color: transparent !important;
-}
-
-.sidebar-menu :deep(.el-menu-item:hover) {
-  background-color: rgba(0, 0, 0, 0.2) !important; /* 简单的变暗 */
-}
-
-.sidebar-menu :deep(.el-menu-item.is-active) {
-  background-color: #409EFF !important; /* 纯色高亮 */
-  color: white;
-  border-right: none;
-}
-
-.sidebar-menu :deep(.el-menu-item:first-child) {
-  margin-top: 20px;
-}
-
-.sidebar-menu :deep(.el-menu-item .el-icon) {
-  margin-right: 12px;
-  font-size: 18px;
-}
-
-.sidebar-menu :deep(.el-menu-item span) {
-  letter-spacing: 2px;
-}
-
-.header {
-  background-color: white; /* 纯白背景 */
-  border-bottom: 1px solid #e4e7ed;
+  height: 70px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 20px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05); /* 极简阴影 */
 }
 
-.welcome {
-  font-size: 16px;
-  color: #333;
+/* 顶部菜单项样式 */
+.top-menu :deep(.el-menu-item) {
+  height: 48px;
+  line-height: 48px;
+  margin: 0 5px;
+  border-radius: 8px;
+  font-size: 15px;
   font-weight: 500;
+  color: var(--text-secondary);
+  border-bottom: none !important;
+  transition: all 0.2s;
+  padding: 0 20px !important;
+}
+
+.top-menu :deep(.el-menu-item:hover) {
+  background-color: var(--accent-light) !important;
+  color: var(--accent-color) !important;
+}
+
+.top-menu :deep(.el-menu-item.is-active) {
+  background: var(--accent-light) !important;
+  color: var(--accent-color) !important;
+  font-weight: 600;
+}
+
+.top-menu :deep(.el-menu-item .el-icon) {
+  margin-right: 8px;
+  font-size: 18px;
+  vertical-align: middle;
+  margin-bottom: 2px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.theme-toggle {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--divider-color);
+  background: var(--card-header-bg);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.theme-toggle:hover {
+  background: var(--accent-light);
+  color: var(--accent-color);
+  border-color: var(--accent-color);
+}
+
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 5px 12px;
+  border-radius: 20px;
+  transition: background-color 0.2s;
+}
+
+.user-profile:hover {
+  background-color: var(--card-header-bg);
+}
+
+.user-avatar {
+  background: var(--accent-color);
+  color: #fff;
+}
+
+.username {
+  font-size: 15px;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.el-icon--right {
+  color: var(--text-secondary);
 }
 
 .main-content {
   background-color: transparent;
-  padding: 20px;
+  padding: 30px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+/* 下拉菜单样式覆盖 */
+:global(.user-dropdown-menu) {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+:global(.user-dropdown-menu .el-dropdown-menu__item) {
+  color: var(--text-primary) !important;
+}
+
+:global(.user-dropdown-menu .el-dropdown-menu__item:hover) {
+  background-color: var(--accent-light) !important;
+  color: var(--accent-color) !important;
+}
+
+:global(.user-dropdown-menu .el-dropdown-menu__item.logout-item) {
+  color: var(--expense-color) !important;
+}
+
+:global(.user-dropdown-menu .el-dropdown-menu__item.logout-item:hover) {
+  background-color: rgba(248, 113, 113, 0.1) !important;
+}
+
+:global(.el-dropdown__popper .el-popper__arrow::before) {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--glass-border) !important;
 }
 </style>

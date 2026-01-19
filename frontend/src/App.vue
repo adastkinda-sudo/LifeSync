@@ -3,6 +3,10 @@
 </template>
 
 <script setup>
+import { useThemeStore } from '@/stores/theme'
+
+// 初始化主题 store，确保在应用启动时就设置 data-theme 属性
+const themeStore = useThemeStore()
 </script>
 
 <style>
@@ -21,3 +25,4 @@ body {
   min-height: 100vh;
 }
 </style>
+

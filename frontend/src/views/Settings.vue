@@ -128,6 +128,51 @@ onMounted(async () => {
 
 .page-title {
   margin-bottom: 20px;
-  color: #333;
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 28px;
+}
+
+/* 卡片样式 */
+:deep(.el-card) {
+  background: var(--card-bg);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px var(--glass-shadow);
+}
+
+:deep(.el-card__header) {
+  border-bottom: 1px solid var(--divider-color);
+  background: var(--card-header-bg);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+:deep(.el-card__body) {
+  color: var(--text-primary);
+}
+
+/* 表单样式 */
+:deep(.el-form-item__label) {
+  color: var(--text-secondary);
+}
+
+:deep(.el-input__wrapper) {
+  background: var(--card-bg);
+  border: 1px solid var(--divider-color);
+}
+
+:deep(.el-input__inner) {
+  color: var(--text-primary);
+}
+
+:deep(.el-input.is-disabled .el-input__wrapper) {
+  background: var(--card-header-bg);
+}
+
+:deep(.el-input.is-disabled .el-input__inner) {
+  color: var(--text-muted);
 }
 </style>

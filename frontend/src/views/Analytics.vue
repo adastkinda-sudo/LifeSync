@@ -84,7 +84,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, onActivated, computed } from 'vue'
 import { use } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import { PieChart } from 'echarts/charts'
@@ -95,6 +95,8 @@ import {
 } from 'echarts/components'
 import VChart from 'vue-echarts'
 import api from '@/utils/api'
+import { useThemeStore } from '@/stores/theme'
+import { useRefreshStore } from '@/stores/refresh'
 
 use([
   CanvasRenderer,
@@ -107,6 +109,13 @@ use([
 const selectedMonth = ref('')
 const categoryStats = ref([])
 const topCategories = ref([])
+const themeStore = useThemeStore()
+const refreshStore = useRefreshStore()
+
+// 根据主题获取文字颜色
+const getTextColor = () => themeStore.isDark ? '#e2e8f0' : '#333'
+const getLegendColor = () => themeStore.isDark ? '#94a3b8' : '#666'
+const getBorderColor = () => themeStore.isDark ? 'rgba(30, 41, 59, 0.85)' : '#fff'
 
 const totalAmount = computed(() => {
   return categoryStats.value.reduce((sum, item) => sum + item.amount, 0)
@@ -130,7 +139,10 @@ const pieChartOption = computed(() => {
     },
     legend: {
       orient: 'vertical',
-      left: 'left'
+      left: 'left',
+      textStyle: {
+        color: getLegendColor()
+      }
     },
     series: [
       {
@@ -139,18 +151,20 @@ const pieChartOption = computed(() => {
         avoidLabelOverlap: false,
         itemStyle: {
           borderRadius: 10,
-          borderColor: '#fff',
+          borderColor: getBorderColor(),
           borderWidth: 2
         },
         label: {
           show: true,
-          formatter: '{b}\n¥{c}'
+          formatter: '{b}\n¥{c}',
+          color: getTextColor()
         },
         emphasis: {
           label: {
             show: true,
             fontSize: 16,
-            fontWeight: 'bold'
+            fontWeight: 'bold',
+            color: getTextColor()
           }
         },
         data
@@ -196,6 +210,13 @@ onMounted(() => {
   selectedMonth.value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`
   fetchData()
 })
+
+onActivated(() => {
+  if (refreshStore.analytics) {
+    fetchData()
+    refreshStore.clearRefresh('analytics')
+  }
+})
 </script>
 
 <style scoped>
@@ -205,11 +226,36 @@ onMounted(() => {
 
 .page-title {
   margin-bottom: 20px;
-  color: #333;
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 28px;
 }
 
 .month-selector-card {
   margin-bottom: 20px;
+  background: var(--card-bg);
+  border: 1px solid var(--glass-border);
+}
+
+/* 全局卡片样式 */
+:deep(.el-card) {
+  background: var(--card-bg);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px var(--glass-shadow);
+}
+
+:deep(.el-card__header) {
+  border-bottom: 1px solid var(--divider-color);
+  background: var(--card-header-bg);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+:deep(.el-card__body) {
+  color: var(--text-primary);
 }
 
 .top-categories {
@@ -220,7 +266,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   padding: 15px 0;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--divider-color);
 }
 
 .top-category-item:last-child {
@@ -233,7 +279,8 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f5f7fa;
+  background: var(--accent-light);
+  color: var(--accent-color);
   border-radius: 50%;
   font-weight: bold;
   margin-right: 15px;
@@ -247,21 +294,68 @@ onMounted(() => {
 .category-name {
   margin-bottom: 8px;
   font-weight: 500;
+  color: var(--text-primary);
 }
 
 .category-amount {
   font-size: 18px;
   font-weight: bold;
-  color: #f56c6c;
+  color: var(--expense-color);
 }
 
 .category-list-card {
   margin-top: 20px;
 }
 
+/* 表格样式 */
+:deep(.el-table) {
+  background: transparent !important;
+  color: var(--text-primary);
+  --el-table-border-color: var(--divider-color);
+}
+
+:deep(.el-table th.el-table__cell) {
+  background: var(--card-header-bg) !important;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--divider-color) !important;
+}
+
+:deep(.el-table tr) {
+  background: transparent !important;
+}
+
+:deep(.el-table--enable-row-hover .el-table__body tr:hover > td.el-table__cell) {
+  background: var(--accent-light) !important;
+}
+
+:deep(.el-table td.el-table__cell) {
+  border-bottom: 1px solid var(--divider-color) !important;
+  color: var(--text-primary);
+}
+
+:deep(.el-table__inner-wrapper::before),
+:deep(.el-table--border::after),
+:deep(.el-table--group::after) {
+  background-color: var(--divider-color) !important;
+}
+
+:deep(.el-table--border .el-table__inner-wrapper::after) {
+  background-color: var(--divider-color) !important;
+}
+
 .empty-state {
   text-align: center;
-  color: #999;
+  color: var(--text-disabled);
   padding: 40px 0;
+}
+
+/* 日期选择器样式 */
+:deep(.el-input__wrapper) {
+  background: var(--card-bg);
+  border: 1px solid var(--divider-color);
+}
+
+:deep(.el-input__inner) {
+  color: var(--text-primary);
 }
 </style>

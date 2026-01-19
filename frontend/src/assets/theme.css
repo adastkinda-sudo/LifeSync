@@ -1,0 +1,269 @@
+/* LifeSync 主题样式 - 支持浅色/深色模式 */
+
+:root {
+  /* 默认浅色模式 */
+  --bg-gradient-start: #e3f2fd;
+  --bg-gradient-end: #bbdefb;
+
+  --glass-bg: rgba(255, 255, 255, 0.75);
+  --glass-border: rgba(255, 255, 255, 0.5);
+  --glass-shadow: rgba(0, 0, 0, 0.08);
+
+  --card-bg: rgba(255, 255, 255, 0.75);
+  --card-header-bg: rgba(255, 255, 255, 0.3);
+  --card-border: rgba(0, 0, 0, 0.08);
+
+  --text-primary: #2c3e50;
+  --text-secondary: #5a6c7d;
+  --text-muted: #7f8c8d;
+  --text-disabled: #95a5a6;
+
+  --accent-color: #3498db;
+  --accent-hover: #2980b9;
+  --accent-light: rgba(52, 152, 219, 0.1);
+
+  --expense-color: #ff6b6b;
+  --income-color: #51cf66;
+  --income-bg: rgba(52, 199, 89, 0.15);
+  --income-border: rgba(52, 199, 89, 0.3);
+
+  --divider-color: rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="dark"] {
+  /* 深色模式 */
+  --bg-gradient-start: #1a1a2e;
+  --bg-gradient-end: #16213e;
+
+  --glass-bg: rgba(30, 41, 59, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-shadow: rgba(0, 0, 0, 0.3);
+
+  --card-bg: rgba(30, 41, 59, 0.85);
+  --card-header-bg: rgba(255, 255, 255, 0.05);
+  --card-border: rgba(255, 255, 255, 0.1);
+
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --text-disabled: #475569;
+
+  --accent-color: #60a5fa;
+  --accent-hover: #3b82f6;
+  --accent-light: rgba(96, 165, 250, 0.15);
+
+  --expense-color: #f87171;
+  --income-color: #4ade80;
+  --income-bg: rgba(74, 222, 128, 0.15);
+  --income-border: rgba(74, 222, 128, 0.3);
+
+  --divider-color: rgba(255, 255, 255, 0.1);
+
+  /* Element Plus 变量覆盖 */
+  --el-bg-color: rgba(30, 41, 59, 0.85);
+  --el-bg-color-overlay: rgba(30, 41, 59, 0.95);
+  --el-fill-color-blank: rgba(30, 41, 59, 0.85);
+  --el-fill-color-light: rgba(40, 51, 69, 0.85);
+  --el-border-color: rgba(255, 255, 255, 0.1);
+  --el-border-color-light: rgba(255, 255, 255, 0.08);
+  --el-table-border-color: rgba(255, 255, 255, 0.1);
+  --el-table-header-bg-color: rgba(255, 255, 255, 0.05);
+  --el-table-row-hover-bg-color: rgba(96, 165, 250, 0.15);
+  --el-table-tr-bg-color: transparent;
+
+  /* 骨架屏变量 */
+  --el-skeleton-color: rgba(255, 255, 255, 0.1);
+  --el-skeleton-to-color: rgba(255, 255, 255, 0.2);
+}
+
+
+/* ================================ */
+/* Element Plus 全局深色模式样式 */
+/* ================================ */
+
+/* 卡片 */
+[data-theme="dark"] .el-card {
+  background: var(--card-bg) !important;
+  border-color: var(--glass-border) !important;
+}
+
+[data-theme="dark"] .el-card__header {
+  background: var(--card-header-bg) !important;
+  border-bottom-color: var(--divider-color) !important;
+  color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .el-card__body {
+  background: transparent !important;
+  color: var(--text-primary) !important;
+}
+
+/* 输入框 - 超强选择器 */
+[data-theme="dark"] .el-input__wrapper,
+[data-theme="dark"] .el-input .el-input__wrapper,
+[data-theme="dark"] .el-select .el-input .el-input__wrapper,
+[data-theme="dark"] .el-input-number .el-input .el-input__wrapper,
+[data-theme="dark"] .el-date-editor .el-input__wrapper,
+[data-theme="dark"] .el-date-editor.el-input .el-input__wrapper {
+  background: var(--card-bg) !important;
+  background-color: var(--card-bg) !important;
+  box-shadow: 0 0 0 1px var(--divider-color) inset !important;
+}
+
+[data-theme="dark"] .el-input__inner,
+[data-theme="dark"] .el-input .el-input__inner {
+  color: var(--text-primary) !important;
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+[data-theme="dark"] .el-input__inner::placeholder {
+  color: var(--text-muted) !important;
+}
+
+/* 数字输入框 */
+[data-theme="dark"] .el-input-number__decrease,
+[data-theme="dark"] .el-input-number__increase {
+  background: var(--card-header-bg) !important;
+  color: var(--text-secondary) !important;
+  border-color: var(--divider-color) !important;
+}
+
+/* 选择器 - 更全面的样式覆盖 */
+[data-theme="dark"] .el-select .el-input__wrapper,
+[data-theme="dark"] .el-select .el-input .el-input__wrapper,
+[data-theme="dark"] .el-select--default .el-input__wrapper,
+[data-theme="dark"] .el-select-v2 .el-input__wrapper {
+  background: var(--card-bg) !important;
+  background-color: var(--card-bg) !important;
+  box-shadow: 0 0 0 1px var(--divider-color) inset !important;
+}
+
+[data-theme="dark"] .el-select .el-input__inner,
+[data-theme="dark"] .el-select-v2 .el-input__inner {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .el-select .el-input__suffix,
+[data-theme="dark"] .el-select .el-input__icon {
+  color: var(--text-secondary) !important;
+}
+
+[data-theme="dark"] .el-select-dropdown {
+  background: var(--card-bg) !important;
+  background-color: var(--card-bg) !important;
+  border-color: var(--glass-border) !important;
+}
+
+[data-theme="dark"] .el-select-dropdown__item {
+  color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .el-select-dropdown__item.hover,
+[data-theme="dark"] .el-select-dropdown__item:hover,
+[data-theme="dark"] .el-select-dropdown__item.selected {
+  background: var(--accent-light) !important;
+}
+
+/* 日期选择器 */
+[data-theme="dark"] .el-date-editor .el-input__wrapper {
+  background: var(--card-bg) !important;
+}
+
+[data-theme="dark"] .el-picker-panel {
+  background: var(--card-bg) !important;
+  border-color: var(--glass-border) !important;
+  color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .el-picker-panel__icon-btn {
+  color: var(--text-secondary) !important;
+}
+
+[data-theme="dark"] .el-date-table th {
+  color: var(--text-secondary) !important;
+}
+
+[data-theme="dark"] .el-date-table td.available:hover,
+[data-theme="dark"] .el-date-table td.current:not(.disabled) {
+  color: var(--text-primary) !important;
+}
+
+/* 表格 */
+[data-theme="dark"] .el-table {
+  background: transparent !important;
+  color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .el-table th.el-table__cell {
+  background: var(--card-header-bg) !important;
+  color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .el-table tr {
+  background: transparent !important;
+}
+
+[data-theme="dark"] .el-table--enable-row-hover .el-table__body tr:hover>td.el-table__cell {
+  background: var(--accent-light) !important;
+}
+
+[data-theme="dark"] .el-table td.el-table__cell {
+  border-bottom-color: var(--divider-color) !important;
+  color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .el-table__empty-text {
+  color: var(--text-disabled) !important;
+}
+
+/* 单选按钮组 */
+[data-theme="dark"] .el-radio-button__inner {
+  background: var(--card-bg) !important;
+  border-color: var(--divider-color) !important;
+  color: var(--text-secondary) !important;
+}
+
+[data-theme="dark"] .el-radio-button__original-radio:checked+.el-radio-button__inner {
+  background: var(--accent-color) !important;
+  border-color: var(--accent-color) !important;
+  color: white !important;
+}
+
+/* 复选框 */
+[data-theme="dark"] .el-checkbox__label {
+  color: var(--text-primary) !important;
+}
+
+/* 表单标签 */
+[data-theme="dark"] .el-form-item__label {
+  color: var(--text-secondary) !important;
+}
+
+/* 标签 */
+[data-theme="dark"] .el-tag {
+  border-color: transparent !important;
+}
+
+/* 对话框 */
+[data-theme="dark"] .el-dialog {
+  background: var(--card-bg) !important;
+}
+
+[data-theme="dark"] .el-dialog__header {
+  color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .el-dialog__body {
+  color: var(--text-primary) !important;
+}
+
+/* 全局过渡效果 */
+* {
+  transition: background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease,
+    box-shadow 0.3s ease;
+}
