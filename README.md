@@ -8,6 +8,11 @@ LifeSync 是一个现代化的个人财务与事务管理平台，致力于通�
 > *仪表盘：一站式概览今日待办与财务状况*
 ![仪表盘](./screenshots/dashboard.png)
 
+### 🔐 用户认证
+> *安全美观的登录与注册流程*
+![登录页面](./screenshots/login.png)
+![注册页面](./screenshots/register.png)
+
 ### 财务管理系统
 - **智能记账**: 支持收入/支出记录，内置分类管理与自定义分类。
 ![记账明细](./screenshots/finance_list.png)
@@ -81,6 +86,67 @@ LifeSync/
 ## 🚀 快速开始
 
 详细的安装配置与启动步骤，请查看项目根目录下的 [快速启动指南](./QUICKSTART.md)。
+
+---
+
+## 🔌 API 接口文档
+
+### 🔐 认证接口
+- `POST /api/auth/register` - 用户注册
+- `POST /api/auth/login` - 用户登录
+- `GET /api/auth/me` - 获取当前用户信息
+
+### 💰 财务接口
+- `GET /api/finance` - 获取账单记录列表
+- `POST /api/finance` - 创建账单记录
+- `PUT /api/finance/:id` - 更新账单记录
+- `DELETE /api/finance/:id` - 删除账单记录
+
+### 🏷️ 分类接口
+- `GET /api/category` - 获取所有分类
+- `POST /api/category` - 创建自定义分类
+- `DELETE /api/category/:id` - 删除自定义分类
+
+### 📝 任务接口
+- `GET /api/task` - 获取待办事项列表
+- `POST /api/task` - 创建待办事项
+- `PUT /api/task/:id` - 更新待办事项
+- `DELETE /api/task/:id` - 删除待办事项
+
+### 📊 统计接口
+- `GET /api/analytics/overview` - 获取总览数据
+- `GET /api/analytics/trend` - 获取消费趋势
+- `GET /api/analytics/category-stats` - 获取分类统计
+- `GET /api/analytics/top-categories` - 获取 Top 5 分类
+
+---
+
+## 💻 开发说明
+
+### 🗄️ 数据库设计
+详细表结构请查看 `backend/database/init.sql`。
+- **users**: 用户表
+- **categories**: 分类表（系统默认 + 用户自定义）
+- **records**: 账单记录表
+- **tasks**: 待办事项表
+
+### 🛡️ 认证机制
+系统使用 **JWT (JSON Web Token)** 进行身份认证。登录成功后，前端将 token 存储在 localStorage 中，后续请求在请求头 `Authorization` 中携带 token。
+
+### 🔒 数据隔离
+所有数据查询都严格基于 `user_id` 进行过滤，确保用户只能访问自己的数据。
+
+---
+
+## ⚠️ 注意事项
+
+1. **生产部署**: 请修改 `.env` 中的 `JWT_SECRET` 为强随机字符串。
+2. **安全建议**: 建议在生产环境中使用 HTTPS。
+3. **数据安全**: 数据库密码应使用强密码，并定期备份数据库数据。
+
+## 📄 许可证
+
+ISC
 
 ---
 
